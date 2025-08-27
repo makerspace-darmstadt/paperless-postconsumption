@@ -39,7 +39,7 @@ try:
 except (ValueError, TypeError):
     print("Invalid configuration, exiting...")
     exit(1)
-MANUAL_CHECK_TAG = os.environ.get("MANUAL_CHECK_TAG", "Manuell Prüfen")
+MANUAL_CHECK_TAG_ID = os.environ.get("MANUAL_CHECK_TAG_ID", "")
 
 
 def decode_barcodes(image: Image.Image) -> list[tuple[zxingcpp.BarcodeFormat, str]]:
@@ -219,12 +219,8 @@ def assign_manual_check_tag(client: httpx.Client):
     """
     Assigns the 'manual_check' tag to the document in Paperless.
     """
-    print(f"Assigning '{MANUAL_CHECK_TAG}' tag to document ID {DOCUMENT_ID}")
-    tag_id = paperless_get_or_create_tag(MANUAL_CHECK_TAG, client)
-    if not tag_id:
-        print(f"Failed to get or create tag '{MANUAL_CHECK_TAG}', exiting.")
-        exit(1)
-    paperless_assign_tag(client, tag_id, True, True)
+    print(f"Assigning '{MANUAL_CHECK_TAG_ID}' tag to document ID {DOCUMENT_ID}")
+    paperless_assign_tag(client, MANUAL_CHECK_TAG_ID, True, True)
 
 
 if __name__ == "__main__":

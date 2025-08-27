@@ -33,7 +33,7 @@ For the post consumption script:
 - `PAPERLESS_BASE_URL` — Base URL of the Paperless NGX instance, e.g. `https://paperless.example.com` (default in code points to your deployment).
 - `SIGNATURE_SECRET` — Shared secret for verifying the JWT signature found in the PDF417 code.
 - `DOCUMENT_UUID_CUSTOM_FIELD_ID` — Numeric ID of the custom field that should receive the `id` (UUID) from the JWT payload.
-- `MANUAL_CHECK_TAG` — Name of the tag to assign if parsing fails or no barcode is found (default: `Manuell Prüfen`).
+- `MANUAL_CHECK_TAG_ID` — ID of the tag to assign if parsing fails or no barcode is found (default: `Manuell Prüfen`).
 
 For the helper installer script:
 - `GITLAB_URL` — URL to the raw Python file in GitLab (e.g. a Raw file URL).
