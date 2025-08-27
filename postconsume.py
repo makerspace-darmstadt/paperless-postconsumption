@@ -36,10 +36,10 @@ try:
         os.environ.get("DOCUMENT_UUID_CUSTOM_FIELD_ID", "1")
     )
     DOCUMENT_ID = int(os.environ.get("DOCUMENT_ID", ""))
+    MANUAL_CHECK_TAG_ID = int(os.environ.get("MANUAL_CHECK_TAG_ID", ""))
 except (ValueError, TypeError):
     print("Invalid configuration, exiting...")
     exit(1)
-MANUAL_CHECK_TAG_ID = os.environ.get("MANUAL_CHECK_TAG_ID", "")
 
 
 def decode_barcodes(image: Image.Image) -> list[tuple[zxingcpp.BarcodeFormat, str]]:
