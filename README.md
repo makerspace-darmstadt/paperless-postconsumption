@@ -39,6 +39,22 @@ For the helper installer script:
 - `GITLAB_URL` — URL to the raw Python file in GitLab (e.g. a Raw file URL).
 - `GITLAB_DEPLOY_TOKEN` — GitLab deploy token used for authentication.
 
+## Signature Secret Environment Variables
+
+This script supports multiple JWT signature secrets, each identified by a Key ID (KID). You can provide these secrets as environment variables in the following format:
+
+- `SIGNATURE_SECRET_1`
+- `SIGNATURE_SECRET_2`
+- `SIGNATURE_SECRET_3`
+- ...and so on
+
+Each variable should contain the secret for the corresponding KID. The script will automatically detect and use all provided secrets. Make sure the KID in the JWT matches the number in the environment variable name.
+
+Example:
+```
+SIGNATURE_SECRET_1=your_secret_for_kid_1
+SIGNATURE_SECRET_2=your_secret_for_kid_2
+```
 
 ## Using custom container initialization for setup_postconsume.sh
 

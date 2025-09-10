@@ -25,7 +25,6 @@ from pikepdf import PasswordError, Pdf
 from PIL import Image
 
 # Get environment variables and parse them
-SIGNATURE_SECRET = os.environ.get("SIGNATURE_SECRET", "")
 DOCUMENT_SOURCE_PATH = os.environ.get("DOCUMENT_SOURCE_PATH", "")
 PAPERLESS_BASE_URL = os.environ.get(
     "PAPERLESS_BASE_URL", "https://paperless.mksp-da.de"
@@ -41,6 +40,22 @@ except (ValueError, TypeError):
     print("Invalid configuration, exiting...")
     exit(1)
 
+
+# Parse signature secrets. There are multiple KIDs, each of them coming as different
+# environment variable, e.g. SIGNATURE_SECRET_1, SIGNATURE_SECRET_2, ...
+signature_secrets = {}
+for key, value in os.environ.items():
+    if key.startswith("SIGNATURE_SECRET_") and value:
+        try:
+            kid = int(key[len("SIGNATURE_SECRET_") :])
+        except ValueError:
+            print(f"Invalid KID in environment variable {key}, skipping...")
+            continue
+        signature_secrets[kid] = value
+
+if not signature_secrets:
+    print("No signature secrets provided, exiting...")
+    exit(1)
 
 def decode_barcodes(image: Image.Image) -> list[tuple[zxingcpp.BarcodeFormat, str]]:
     """
@@ -266,15 +281,23 @@ if __name__ == "__main__":
         for barcode in barcodes:
             try:
                 header_data = jwt.get_unverified_header(barcode[1])
+                kid = header_data.get("kid", "no-kid")
+                signature_secret = signature_secrets.get(int(kid))
+                print(f"Decoding JWT with KID {kid}")
+                if not signature_secret:
+                    print(f"No signature secret found for kid {kid}, skipping this barcode")
+                    raise ValueError(f"No signature secret for kid {kid}")
                 decoded_data = jwt.decode(
                     barcode[1],
-                    SIGNATURE_SECRET,
+                    signature_secret,
                     algorithms=[header_data.get("alg", "HS256")],
-                    options={"require": ["typ"]},
+                    options={"require": ["typ"], "verify_exp": False},
                 )
                 print("Decoded JWT payload successfully")
             except jwt.PyJWTError as e:
                 print("JWT decode failed", {"error": str(e)})
+            except Exception as e:
+                print("Unexpected error during JWT decode", {"error": str(e)})
 
         if not decoded_data:
             print("Failed to decode JWT from barcodes.")
