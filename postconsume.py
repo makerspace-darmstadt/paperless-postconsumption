@@ -270,7 +270,7 @@ if __name__ == "__main__":
                     barcode[1],
                     SIGNATURE_SECRET,
                     algorithms=[header_data.get("alg", "HS256")],
-                    options={"require": ["exp", "typ"], "verify_exp": True},
+                    options={"require": ["typ"]},
                 )
                 print("Decoded JWT payload successfully")
             except jwt.PyJWTError as e:
