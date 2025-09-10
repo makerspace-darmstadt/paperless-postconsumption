@@ -30,6 +30,8 @@ PAPERLESS_BASE_URL = os.environ.get(
     "PAPERLESS_BASE_URL", "https://paperless.mksp-da.de"
 )
 PAPERLESS_AUTH_TOKEN = os.environ.get("PAPERLESS_AUTH_TOKEN", "")
+N8N_WEBHOOK_URL = os.environ.get("N8N_WEBHOOK_URL", "")
+N8N_WEBHOOK_SECRET = os.environ.get("N8N_WEBHOOK_SECRET", "")
 try:
     DOCUMENT_UUID_CUSTOM_FIELD_ID = int(
         os.environ.get("DOCUMENT_UUID_CUSTOM_FIELD_ID", "1")
@@ -362,3 +364,28 @@ if __name__ == "__main__":
 
         print(f"Document parsing complete. Calculated updates: {document_patch_data}")
         paperless_patch_document(client, document_patch_data)
+
+        # STEP 2: Notify n8n if configured
+        if N8N_WEBHOOK_URL and N8N_WEBHOOK_SECRET:
+            print(f"Notifying n8n at {N8N_WEBHOOK_URL}")
+            try:
+                n8n_response = httpx.post(
+                    N8N_WEBHOOK_URL,
+                    json={
+                        "document_id": DOCUMENT_ID,
+                        "document_uuid": decoded_data.get("id", None),
+                        "document_type": decoded_data.get("typ", None),
+                        "correspondent": decoded_data.get("cor", None),
+                        "tags": decoded_data.get("tags", None),
+                        "storage_path": decoded_data.get("spth", None),
+                        "additional_data": decoded_data.get("opt", {}),
+                    },
+                    headers={"Authorization": N8N_WEBHOOK_SECRET},
+                    timeout=10.0,
+                )
+                n8n_response.raise_for_status()
+                print(f"n8n webhook call successful, response: {n8n_response.text}")
+            except httpx.HTTPError as e:
+                print(f"HTTP error while calling n8n webhook: {e}")
+            except Exception as e:
+                print(f"Unexpected error while calling n8n webhook: {e}")
