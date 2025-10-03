@@ -314,9 +314,10 @@ if __name__ == "__main__":
         # Supported fields are:
         # - id: The unique identifier (UUID) for the document. Stored as custom field
         # - typ: The type of the document
-        # - cor: The correspondent the document should be assigned to
+        # - cid: The correspondent ID
         # - tags: Tags to be added to the document. If specified, other existing tags will be overridden
         # - spth: The storage path for the document. Not available yet.
+        # - ttl: The title of the document
         document_patch_data = {}
 
         if "typ" in decoded_data:
@@ -329,15 +330,23 @@ if __name__ == "__main__":
             else:
                 print(f"Document type '{decoded_data['typ']}' not found in Paperless.")
 
-        if "cor" in decoded_data:
-            print(f"Correspondent decoded from PDF417: {decoded_data['cor']}")
-            correspondent = paperless_get_resource_by_name(
-                client, "correspondents", decoded_data["cor"]
-            )
-            if correspondent:
-                document_patch_data["correspondent"] = correspondent["id"]
-            else:
-                print(f"Correspondent '{decoded_data['cor']}' not found in Paperless.")
+        if "cid" in decoded_data:
+            print(f"Correspondent ID decoded from PDF417: {decoded_data['cid']}")
+            try:
+                correspondent_id = int(decoded_data["cid"])
+                correspondent = paperless_get_resource_by_id(
+                    client, "correspondents", correspondent_id
+                )
+                if correspondent:
+                    document_patch_data["correspondent"] = correspondent["id"]
+                else:
+                    print(
+                        f"Correspondent with ID '{correspondent_id}' not found in Paperless."
+                    )
+            except (ValueError, TypeError):
+                print(
+                    f"Correspondent ID '{decoded_data['cid']}' is not a valid integer, skipping correspondent."
+                )
 
         if "tags" in decoded_data and isinstance(decoded_data["tags"], list):
             print(f"Tags decoded from PDF417: {decoded_data['tags']}")
