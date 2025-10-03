@@ -29,6 +29,6 @@ tasks:
       - |
         # Create git tag and push
         git tag {{.VERSION}}
-        git push origin master
+        git push origin main
         git push origin {{.VERSION}}
       - echo "Successfully released version {{.VERSION}} and pushed to remote"
