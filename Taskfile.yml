@@ -1,0 +1,34 @@
+version: '3'
+
+dotenv: ['.env', '{{.ENV}}/.env.', '{{.HOME}}/.env']
+
+tasks:
+  lint:
+    cmds:
+      - poetry run ruff check . --fix
+      - poetry run ruff format .
+
+  release:
+    desc: "Release a new version - updates version files and creates git commit"
+    vars:
+      VERSION: '{{.VERSION | default ""}}'
+    preconditions:
+      - sh: '[ -n "{{.VERSION}}" ]'
+        msg: "VERSION is required. Usage: task release VERSION=v0.2.1"
+      - sh: 'echo "{{.VERSION}}" | grep -E "^v[0-9]+\.[0-9]+\.[0-9]+$"'
+        msg: "VERSION must be in format vX.Y.Z (e.g. v0.2.1)"
+    cmds:
+      - echo "Releasing version {{.VERSION}}"
+      - |
+        # Update pyproject.toml version
+        sed -i '' 's/^version = ".*"/version = "{{.VERSION}}"/' pyproject.toml
+      - |
+        # Add files and create git commit
+        git add pyproject.toml
+        git commit -m "build: release version {{.VERSION}}"
+      - |
+        # Create git tag and push
+        git tag {{.VERSION}}
+        git push origin master
+        git push origin {{.VERSION}}
+      - echo "Successfully released version {{.VERSION}} and pushed to remote"
