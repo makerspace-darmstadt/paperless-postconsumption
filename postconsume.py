@@ -317,50 +317,54 @@ if __name__ == "__main__":
         document_patch_data = {}
 
         if "typ" in decoded_data:
-            print(f"Document type found: {decoded_data['typ']}")
+            print(f"Document type decoded from PDF417: {decoded_data['typ']}")
             document_type = paperless_get_resource_by_name(
                 client, "document_types", decoded_data["typ"]
             )
             if document_type:
                 document_patch_data["document_type"] = document_type["id"]
             else:
-                print(f"Document type '{decoded_data['typ']}' not found.")
+                print(f"Document type '{decoded_data['typ']}' not found in Paperless.")
 
         if "cor" in decoded_data:
-            print(f"Correspondent found: {decoded_data['cor']}")
+            print(f"Correspondent decoded from PDF417: {decoded_data['cor']}")
             correspondent = paperless_get_resource_by_name(
                 client, "correspondents", decoded_data["cor"]
             )
             if correspondent:
                 document_patch_data["correspondent"] = correspondent["id"]
             else:
-                print(f"Correspondent '{decoded_data['cor']}' not found.")
+                print(f"Correspondent '{decoded_data['cor']}' not found in Paperless.")
 
         if "tags" in decoded_data and isinstance(decoded_data["tags"], list):
-            print(f"Tags found: {decoded_data['tags']}")
+            print(f"Tags decoded from PDF417: {decoded_data['tags']}")
             document_patch_data["tags"] = []
             for tag_name in decoded_data["tags"]:
                 tag = paperless_get_resource_by_name(client, "tags", tag_name)
                 if tag:
                     document_patch_data["tags"].append(tag["id"])
                 else:
-                    print(f"Tag '{tag_name}' not found.")
+                    print(f"Tag '{tag_name}' not found in Paperless.")
 
         if "spth" in decoded_data:
-            print(f"Storage path found: {decoded_data['spth']}")
+            print(f"Storage path decoded from PDF417: {decoded_data['spth']}")
             document_path = paperless_get_resource_by_name(
                 client, "storage_paths", decoded_data["spth"]
             )
             if document_path:
                 document_patch_data["storage_path"] = document_path["id"]
             else:
-                print(f"Storage path '{decoded_data['spth']}' not found.")
+                print(f"Storage path '{decoded_data['spth']}' not found in Paperless.")
 
         if "id" in decoded_data:
-            print(f"Document UUID found: {decoded_data['id']}")
+            print(f"Document UUID decoded from PDF417: {decoded_data['id']}")
             document_patch_data["custom_fields"] = [
                 {"value": decoded_data["id"], "field": DOCUMENT_UUID_CUSTOM_FIELD_ID}
             ]
+        
+        if "ttl" in decoded_data:
+            print(f"Document title decoded from PDF417: {decoded_data['ttl']}")
+            document_patch_data["title"] = decoded_data["ttl"]
 
         print(f"Document parsing complete. Calculated updates: {document_patch_data}")
         paperless_patch_document(client, document_patch_data)
