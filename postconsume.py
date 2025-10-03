@@ -59,6 +59,7 @@ if not signature_secrets:
     print("No signature secrets provided, exiting...")
     exit(1)
 
+
 def decode_barcodes(image: Image.Image) -> list[tuple[zxingcpp.BarcodeFormat, str]]:
     """
     This function decodes barcodes from a given image and returns a list of tuples,
@@ -287,7 +288,9 @@ if __name__ == "__main__":
                 signature_secret = signature_secrets.get(int(kid))
                 print(f"Decoding JWT with KID {kid}")
                 if not signature_secret:
-                    print(f"No signature secret found for kid {kid}, skipping this barcode")
+                    print(
+                        f"No signature secret found for kid {kid}, skipping this barcode"
+                    )
                     raise ValueError(f"No signature secret for kid {kid}")
                 decoded_data = jwt.decode(
                     barcode[1],
@@ -361,7 +364,7 @@ if __name__ == "__main__":
             document_patch_data["custom_fields"] = [
                 {"value": decoded_data["id"], "field": DOCUMENT_UUID_CUSTOM_FIELD_ID}
             ]
-        
+
         if "ttl" in decoded_data:
             print(f"Document title decoded from PDF417: {decoded_data['ttl']}")
             document_patch_data["title"] = decoded_data["ttl"]
