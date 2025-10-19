@@ -392,6 +392,7 @@ if __name__ == "__main__":
                         "document_uuid": decoded_data.get("id", None),
                         "document_type": decoded_data.get("typ", None),
                         "correspondent": decoded_data.get("cor", None),
+                        "signature_mode": decoded_data.get("mode", None),
                         "tags": decoded_data.get("tags", None),
                         "storage_path": decoded_data.get("spth", None),
                         "additional_data": decoded_data.get("opt", {}),
