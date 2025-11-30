@@ -270,12 +270,12 @@ if __name__ == "__main__":
     # Generate HTTP Client
     header = {"Authorization": f"Token {PAPERLESS_AUTH_TOKEN}"}
     with httpx.Client(headers=header, base_url=PAPERLESS_BASE_URL) as client:
-        # STEP 1: Check for barcodes. We're using PDF417 barcodes, so we're only interested in those
+        # STEP 1: Check for barcodes. We're using QR codes, so we're only interested in those
         print(f"Processing document stored at {DOCUMENT_SOURCE_PATH}")
-        barcodes = find_barcodes(pdf_path, type=zxingcpp.BarcodeFormat.PDF417)
+        barcodes = find_barcodes(pdf_path, type=zxingcpp.BarcodeFormat.QRCode)
 
         if not barcodes:
-            print("No PDF417 barcodes found in document")
+            print("No QR codes found in document")
             assign_manual_check_tag(client)
             exit(0)
 
@@ -300,7 +300,7 @@ if __name__ == "__main__":
                 )
                 print("Decoded JWT payload successfully")
             except jwt.PyJWTError as e:
-                print("JWT decode failed", {"error": str(e)})
+                print("JWT decode failed, skipping this barcode", {"error": str(e)})
             except Exception as e:
                 print("Unexpected error during JWT decode", {"error": str(e)})
 
@@ -321,7 +321,7 @@ if __name__ == "__main__":
         document_patch_data = {}
 
         if "typ" in decoded_data:
-            print(f"Document type decoded from PDF417: {decoded_data['typ']}")
+            print(f"Document type decoded from QR code: {decoded_data['typ']}")
             document_type = paperless_get_resource_by_name(
                 client, "document_types", decoded_data["typ"]
             )
@@ -331,7 +331,7 @@ if __name__ == "__main__":
                 print(f"Document type '{decoded_data['typ']}' not found in Paperless.")
 
         if "cid" in decoded_data:
-            print(f"Correspondent ID decoded from PDF417: {decoded_data['cid']}")
+            print(f"Correspondent ID decoded from QR code: {decoded_data['cid']}")
             try:
                 correspondent_id = int(decoded_data["cid"])
                 correspondent = paperless_get_resource_by_id(
@@ -349,7 +349,7 @@ if __name__ == "__main__":
                 )
 
         if "tags" in decoded_data and isinstance(decoded_data["tags"], list):
-            print(f"Tags decoded from PDF417: {decoded_data['tags']}")
+            print(f"Tags decoded from QR code: {decoded_data['tags']}")
             document_patch_data["tags"] = []
             for tag_name in decoded_data["tags"]:
                 tag = paperless_get_resource_by_name(client, "tags", tag_name)
@@ -359,7 +359,7 @@ if __name__ == "__main__":
                     print(f"Tag '{tag_name}' not found in Paperless.")
 
         if "spth" in decoded_data:
-            print(f"Storage path decoded from PDF417: {decoded_data['spth']}")
+            print(f"Storage path decoded from QR code: {decoded_data['spth']}")
             document_path = paperless_get_resource_by_name(
                 client, "storage_paths", decoded_data["spth"]
             )
@@ -369,13 +369,13 @@ if __name__ == "__main__":
                 print(f"Storage path '{decoded_data['spth']}' not found in Paperless.")
 
         if "id" in decoded_data:
-            print(f"Document UUID decoded from PDF417: {decoded_data['id']}")
+            print(f"Document UUID decoded from QR code: {decoded_data['id']}")
             document_patch_data["custom_fields"] = [
                 {"value": decoded_data["id"], "field": DOCUMENT_UUID_CUSTOM_FIELD_ID}
             ]
 
         if "ttl" in decoded_data:
-            print(f"Document title decoded from PDF417: {decoded_data['ttl']}")
+            print(f"Document title decoded from QR code: {decoded_data['ttl']}")
             document_patch_data["title"] = decoded_data["ttl"]
 
         print(f"Document parsing complete. Calculated updates: {document_patch_data}")
